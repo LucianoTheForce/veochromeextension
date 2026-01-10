@@ -1,0 +1,361 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>VEO3 Automator</title>
+</head>
+<body>
+    <!-- OVERLAY DE ACESSO BLOQUEADO - Cobre TUDO até login -->
+    <div id="restricted-overlay" class="restricted-overlay">
+        <div class="restricted-content">
+            <div class="restricted-icon">🔒</div>
+            <h2 class="restricted-title">Acesso Bloqueado</h2>
+            <p class="restricted-text">Faça login e tenha um plano ativo (Trial, Básico ou VIP) para usar a extensão.</p>
+            <button id="restricted-login-btn" class="restricted-login-btn">
+                <svg width="18" height="18" viewBox="0 0 18 18">
+                    <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"></path>
+                    <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"></path>
+                    <path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"></path>
+                    <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"></path>
+                </svg>
+                Entrar com Google
+            </button>
+            <p class="restricted-register-link">
+                Não tem conta? <a href="https://nardoto.com.br/ferramentas.html" target="_blank">Saiba mais</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="veo3-flow-content">
+
+        <!-- Header Compacto e Integrado -->
+        <div class="flow-header-compact">
+            <!-- Linha 1: Nome da extensão -->
+            <div class="header-app-name">VEO3 Automator</div>
+
+            <!-- Linha 2: Minimizar + Usuário -->
+            <div class="header-row">
+                <!-- Botão Minimizar - na borda esquerda -->
+                <button id="minimizeSidebarBtn" class="header-minimize-btn" title="Minimizar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                    </svg>
+                </button>
+
+                <!-- Área do Usuário -->
+                <div class="header-user-area">
+                    <!-- Quando NÃO logado -->
+                    <button id="loginBtn" class="header-login-btn">
+                        <svg width="14" height="14" viewBox="0 0 18 18">
+                            <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+                            <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+                            <path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/>
+                            <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+                        </svg>
+                        <span>Entrar</span>
+                    </button>
+
+                    <!-- Quando logado -->
+                    <a id="authLoggedIn" href="https://nardoto-labs.web.app/dashboard.html" target="_blank" class="header-user-logged hidden" title="Abrir Dashboard">
+                        <img id="authUserPhoto" src="" alt="" class="header-user-photo">
+                        <div class="header-user-info">
+                            <span class="header-user-name" id="authUserName">Usuário</span>
+                            <span class="header-user-plan" id="authUserPlan">PRO</span>
+                        </div>
+                    </a>
+
+                    <!-- Logout discreto -->
+                    <button id="logoutBtnTop" class="header-logout-btn hidden" title="Sair">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dropdown de Perfil (mantido para compatibilidade) -->
+        <div id="userProfileDropdown" class="user-profile-dropdown hidden">
+            <div class="profile-header">
+                <img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_white_clr_90x40px.svg" alt="Google Logo" class="google-logo">
+            </div>
+            <div class="profile-user-info">
+                <img id="dropdownUserPhoto" src="" alt="" class="dropdown-user-photo">
+                <div class="dropdown-user-details">
+                    <div class="dropdown-user-name" id="dropdownUserName">UsuÃ¡rio</div>
+                    <div class="dropdown-user-email" id="dropdownUserEmail">email@gmail.com</div>
+                </div>
+            </div>
+            <div class="profile-plan-info">
+                <div class="plan-badge">
+                    <span class="plan-icon">â­</span>
+                    <span id="dropdownPlanName">Plano BÃSICO</span>
+                </div>
+                <div class="trial-info hidden" id="dropdownTrialInfo">
+                    <span class="trial-icon">ðŸŽ</span>
+                    <span id="dropdownTrialDays">3 dias restantes</span>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <a href="https://nardoto-labs.web.app/dashboard.html" target="_blank" class="profile-action-link">
+                    <span class="action-icon">ðŸ"š</span>
+                    <span>Minha Conta</span>
+                </a>
+                <a href="https://nardoto-labs.web.app" target="_blank" class="profile-action-link upgrade-link">
+                    <span class="action-icon">â¬†ï¸</span>
+                    <span>Fazer Upgrade</span>
+                </a>
+                <button id="logoutBtn" class="profile-action-btn logout-btn">
+                    <span class="action-icon">ðŸšª</span>
+                    <span>Sair</span>
+                </button>
+            </div>
+            <div class="profile-footer">
+                <a href="https://policies.google.com/privacy?hl=pt" target="_blank">Privacidade</a>
+                <span class="footer-separator">Â·</span>
+                <a href="https://policies.google.com/terms?hl=pt" target="_blank">Termos</a>
+            </div>
+        </div>
+        
+        <!-- Container principal -->
+        <div class="flow-main">
+            <!-- Input de texto para vídeo - COLADO NO FUNDO -->
+            <div class="video-input-section">
+                <div class="input-header">
+                    <div class="editor-controls">
+                        <button id="clearTextBtn" class="clear-icon-btn" title="Limpar tudo">🗑️</button>
+                        <button id="findReplaceBtn" class="editor-btn">🔍 Localizar e Substituir</button>
+                    </div>
+                </div>
+
+                <!-- Detecção automática de vídeos -->
+                <div class="video-detection hidden" id="videoDetection">
+                    <span class="detection-icon">🎬</span>
+                    <span id="detectedCount" class="detection-count">0 vídeos detectados</span>
+                    <span class="detection-separator">•</span>
+                    <span id="detectedTime" class="detection-time">Tempo estimado: -</span>
+                </div>
+
+                <!-- Barra de localizar e substituir -->
+                <div class="find-replace-bar hidden" id="findReplaceBar">
+                    <div class="find-replace-row">
+                        <input type="text" id="findInput" placeholder="Localizar..." class="find-input">
+                        <button id="findPrevBtn" class="find-btn">⬆</button>
+                        <button id="findNextBtn" class="find-btn">⬇</button>
+                        <span id="findCount" class="find-count">0/0</span>
+                    </div>
+                    <div class="find-replace-row">
+                        <input type="text" id="replaceInput" placeholder="Substituir por..." class="replace-input">
+                        <button id="replaceAllBtn" class="replace-btn" title="Substituir todas as ocorrências">Substituir</button>
+                        <button id="closeFindBtn" class="close-btn">✕</button>
+                    </div>
+                </div>
+
+                <div class="input-container">
+                    <textarea id="inputText" placeholder="Cole aqui todos os seus prompts de vídeo... (Apenas asteriscos * serão removidos)"></textarea>
+                </div>
+
+            </div>
+
+        <!-- Controles de Funcionalidades -->
+        <div class="feature-controls compact">
+            <div class="switch-control">
+                <label class="switch small">
+                    <input type="checkbox" id="imageModeToggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="switch-label">🖼️ Modo Imagem</span>
+            </div>
+        </div>
+
+            <!-- Botão Processar - COLADO NO FUNDO -->
+            <button class="submit-btn" id="processBtn" title="Processar Prompts">
+                Processar Prompts
+            </button>
+
+            <!-- Configuração de delay -->
+            <div class="delay-config hidden" id="automationContainer" style="display: none !important;">
+                <label for="delayInput">⏱️ Delay entre vídeos:</label>
+                <input type="number" id="delayInput" min="1" max="60" value="3" class="delay-input">
+                <span>segundos</span>
+            </div>
+
+            <!-- Progresso da automação -->
+            <div class="progress-info hidden" id="progressInfo">
+                <div class="progress-item">
+                    <span class="progress-label">Processando:</span>
+                    <span id="currentSong" class="progress-value">-</span>
+                </div>
+                <div class="progress-item">
+                    <span class="progress-label">Progresso:</span>
+                    <span id="progressCount" class="progress-value">0</span>
+                    <span class="progress-separator">de</span>
+                    <span id="totalCount" class="progress-value">0</span>
+                </div>
+                <div class="progress-item">
+                    <span class="progress-label">Lote:</span>
+                    <span id="currentBatch" class="progress-value">-</span>
+                    <span class="progress-separator">de</span>
+                    <span id="totalBatches" class="progress-value">-</span>
+                </div>
+                <div class="progress-item">
+                    <span class="progress-label">⏱️ Tempo decorrido:</span>
+                    <span id="elapsedTime" class="progress-value">0s</span>
+                </div>
+                <div class="progress-item">
+                    <span class="progress-label">⏳ Tempo restante:</span>
+                    <span id="remainingTime" class="progress-value">-</span>
+                </div>
+            </div>
+
+            <!-- Countdown de pausa entre lotes -->
+            <div class="batch-pause-countdown hidden" id="batchPauseCountdown">
+                <div class="countdown-icon">⏳</div>
+                <div class="countdown-text">Pausa entre lotes</div>
+                <div class="countdown-timer" id="pauseCountdownTimer">60s</div>
+                <div class="countdown-message">Próximo lote inicia em...</div>
+            </div>
+
+            <!-- Status -->
+            <div class="status-container hidden" id="statusContainer">
+                <span id="statusText">Aguardando...</span>
+            </div>
+
+            <!-- Botões de controle -->
+            <div class="control-buttons">
+                <button id="autoInsertBtn" class="control-btn primary">Gerar Todos</button>
+                <button id="stopAutoBtn" class="control-btn stop hidden">Parar</button>
+            </div>
+
+            <!-- SEÇÃO DE DOWNLOADS - Integrado do VEO3 Downloader -->
+            <div class="download-section" id="downloadSection">
+                <div class="download-section-header">
+                    <span class="download-section-icon">↓</span>
+                    <span class="download-section-title">Downloads</span>
+                    <button id="toggleDownloadSection" class="toggle-section-btn" title="Expandir/Recolher">▼</button>
+                </div>
+                <div class="download-section-content" id="downloadSectionContent">
+                    <!-- Download de Vídeos -->
+                    <div class="download-item">
+                        <button id="download-all-videos-btn" class="download-btn video-download-btn">
+                            <span class="dl-btn-icon">▶</span>
+                            <span class="dl-btn-text">Baixar Todos os Vídeos</span>
+                        </button>
+                        <span id="video-download-progress" class="download-progress hidden"></span>
+                    </div>
+
+                    <!-- Download de Imagens -->
+                    <div class="download-item">
+                        <button id="download-all-images-btn" class="download-btn image-download-btn">
+                            <span class="dl-btn-icon">◻</span>
+                            <span class="dl-btn-text">Baixar Todas as Imagens</span>
+                        </button>
+                        <span id="image-download-progress" class="download-progress hidden"></span>
+                    </div>
+
+                    <!-- Modo Automático -->
+                    <div class="download-auto-mode">
+                        <label class="switch small">
+                            <input type="checkbox" id="veo3-video-watch-mode-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="auto-mode-label">Auto-download após automação</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO DE EXTENSÃO DE CENA -->
+            <div class="scene-extension-section" id="sceneExtensionContainer">
+                <div class="scene-extension-header">
+                    <span class="scene-extension-icon">→</span>
+                    <span class="scene-extension-title">Modo Extensão de Cena</span>
+                    <label class="switch small">
+                        <input type="checkbox" id="scene-extension-mode-toggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="scene-extension-content" id="sceneExtStatusArea" style="display: none;">
+                    <div class="scene-extension-info">
+                        <p class="scene-ext-instruction">Use a mesma caixa de prompts acima. O sistema vai enviar um por vez e aguardar cada video ficar pronto (100%) antes de enviar o proximo.</p>
+                    </div>
+                    <div class="scene-extension-status-area">
+                        <span id="scene-extension-progress" class="scene-ext-progress hidden"></span>
+                        <span id="scene-extension-status" class="scene-ext-status hidden"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Título da seção de prompts -->
+            <div class="prompts-section-title hidden" id="promptsSectionTitle">
+                <h3>📝 Prompts Processados</h3>
+            </div>
+
+            <!-- Lista de vídeos -->
+            <div class="video-list" id="song-card-list">
+                <!-- Os cards de vídeo serão inseridos aqui dinamicamente -->
+            </div>
+
+            <!-- Painel de Configurações (oculto por padrão) -->
+            <div id="settingsPanel" class="settings-panel hidden">
+                <div class="settings-header">
+                    <h3>Configurações</h3>
+                    <button id="closeSettingsBtn" class="close-settings-btn">✕</button>
+                </div>
+                <div class="settings-content">
+                    <!-- Informações da Licença -->
+                    <div class="settings-section">
+                        <h4>Informações da Conta</h4>
+                        <div class="account-info">
+                            <div class="info-row">
+                                <span class="info-label">Status:</span>
+                                <span id="settingsLicenseStatus" class="info-value status-active">✅ Ativo</span>
+                            </div>
+                            <div class="info-row" id="userNameRow">
+                                <span class="info-label">Usuário:</span>
+                                <span id="settingsUserName" class="info-value">-</span>
+                            </div>
+                            <div class="info-row" id="planRow">
+                                <span class="info-label">Plano:</span>
+                                <span id="settingsPlanName" class="info-value">-</span>
+                            </div>
+                            <div class="info-row" id="expiryRow">
+                                <span class="info-label">Validade:</span>
+                                <span id="settingsExpiryInfo" class="info-value">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Licença:</span>
+                                <span id="settingsLicenseKey" class="info-value">****-****-****-****</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configurações de Automação -->
+                    <div class="settings-section">
+                        <h4>Automação</h4>
+                        <div class="settings-item">
+                            <label for="settingsDelay">Delay entre vídeos (segundos):</label>
+                            <input type="number" id="settingsDelay" min="1" max="60" value="3" class="settings-input">
+                        </div>
+                    </div>
+
+                    <!-- Sobre -->
+                    <div class="settings-section">
+                        <h4>Sobre</h4>
+                        <div class="about-info">
+                            <p>VEO3 Automator v3.3</p>
+                            <p class="developer-credit">Desenvolvido por <strong>Nardoto</strong></p>
+                            <p class="copyright">© 2024 - Todos os direitos reservados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rodapé simplificado -->
+            <div class="flow-footer">
+                <button id="openInstructionsModalBtn" class="footer-btn">📖 Como Usar</button>
+                <p class="author-credit">Desenvolvido por <strong>Nardoto</strong></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

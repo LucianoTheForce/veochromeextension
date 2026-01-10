@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VEO3 Automator - Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-container {
+      background: white;
+      border-radius: 20px;
+      padding: 48px 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .google-btn {
+      background: white;
+      border: 2px solid #dadce0;
+      border-radius: 12px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #3c4043;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .google-btn:hover {
+      background: #f8f9fa;
+      border-color: #4285f4;
+      box-shadow: 0 4px 12px rgba(66,133,244,0.2);
+    }
+
+    .google-btn:active {
+      transform: scale(0.98);
+    }
+
+    .google-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .plans {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid #eee;
+    }
+
+    .plans h3 {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .plan-item {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .plan-item strong {
+      color: #667eea;
+      font-weight: 700;
+    }
+
+    .error-message {
+      background: #fff3f3;
+      color: #c33;
+      padding: 14px;
+      border-radius: 8px;
+      border-left: 3px solid #c33;
+      margin-top: 16px;
+      font-size: 13px;
+      display: none;
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .loading {
+      display: none;
+      color: #667eea;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .developer-credit {
+      margin-top: 24px;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .updates-section {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      border: 1px solid rgba(102, 126, 234, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 24px 0;
+      text-align: left;
+    }
+
+    .updates-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .updates-badge {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .updates-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .updates-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .update-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .update-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .update-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .update-text {
+      flex: 1;
+    }
+
+    .update-text strong {
+      color: #667eea;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="logo">🎬</div>
+    <h1>VEO3 Automator</h1>
+    <p class="subtitle">Faça login para continuar</p>
+
+    <!-- Seção de Novidades -->
+    <div class="updates-section">
+      <div class="updates-header">
+        <span class="updates-badge">v3.3</span>
+        <span class="updates-title">✨ Novidades</span>
+      </div>
+      <ul class="updates-list">
+        <li class="update-item">
+          <span class="update-icon">📦</span>
+          <span class="update-text"><strong>Botão minimizar</strong> para ocultar/mostrar a extensão</span>
+        </li>
+        <li class="update-item">
+          <span class="update-icon">✨</span>
+          <span class="update-text"><strong>Caracteres especiais</strong> mantidos (remove apenas *)</span>
+        </li>
+        <li class="update-item">
+          <span class="update-icon">🔐</span>
+          <span class="update-text"><strong>Login melhorado</strong> e mais estável</span>
+        </li>
+        <li class="update-item">
+          <span class="update-icon">💎</span>
+          <span class="update-text"><strong>Visualização clara</strong> do seu plano e recursos</span>
+        </li>
+        <li class="update-item">
+          <span class="update-icon">🚀</span>
+          <span class="update-text"><strong>Interface renovada</strong> e mais intuitiva</span>
+        </li>
+      </ul>
+    </div>
+
+    <button id="loginBtn" class="google-btn">
+      <svg width="18" height="18" viewBox="0 0 18 18">
+        <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+        <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+        <path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/>
+        <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+      </svg>
+      Entrar com Google
+    </button>
+
+    <div id="errorMessage" class="error-message"></div>
+    <div id="loadingMessage" class="loading">Conectando...</div>
+
+    <div class="plans">
+      <h3>📋 Planos disponíveis:</h3>
+      <div class="plan-item">
+        <strong>BÁSICO (R$ 197/mês):</strong> VEO3 + Wisk + Tradutor ilimitado
+      </div>
+      <div class="plan-item">
+        <strong>VIP (R$ 397/mês):</strong> Acesso TOTAL a todas as extensões
+      </div>
+    </div>
+
+    <div class="developer-credit">
+      Desenvolvido por <strong>Nardoto</strong>
+    </div>
+  </div>
+
+  <!-- Scripts locais (REST API - sem Firebase SDK) -->
+  <script src="firebase-config.js"></script>
+  <script src="auth-manager.js"></script>
+  <script src="auth-popup-script.js"></script>
+</body>
+</html>

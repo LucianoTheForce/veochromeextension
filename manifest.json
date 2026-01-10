@@ -1,0 +1,58 @@
+{
+    "manifest_version": 3,
+    "name": "VEO3 Personal Automator",
+    "version": "1.0.0",
+    "description": "Personal VEO3 automation tool. Inspired by VEO3 Automator.",
+    "author": "You",
+    "icons": {
+        "16": "assets/icons/icon16.png",
+        "48": "assets/icons/icon48.png",
+        "128": "assets/icons/icon128.png"
+    },
+    "background": {
+        "service_worker": "src/background/background.js"
+    },
+    "permissions": [
+        "storage"
+    ],
+    "host_permissions": [
+        "https://labs.google/*",
+        "https://*.googleapis.com/*"
+    ],
+    "content_scripts": [
+        {
+            "matches": [
+                "https://labs.google/*"
+            ],
+            "js": [
+                "src/auth/auth-manager.js",
+                "src/utils/find-replace-utils.js",
+                "src/automation/text-file-importer.js",
+                "src/download/video-downloader.js",
+                "src/download/image-downloader.js",
+                "src/automation/scene-extender.js",
+                "src/core/content.js",
+                "src/automation/prompt-organizer.js",
+                "src/automation/image-automator.js",
+                "src/automation/auto-image-loader.js"
+            ],
+            "css": [
+                "src/interface/sidebar.css"
+            ],
+            "run_at": "document_end"
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "src/interface/sidebar.html",
+                "src/automation/prompt-organizer.js",
+                "assets/icons/*"
+            ],
+            "matches": [
+                "https://labs.google/*",
+                "<all_urls>"
+            ]
+        }
+    ]
+}

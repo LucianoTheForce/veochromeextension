@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novidades VEO3 Automator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .update-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .update-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .update-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .update-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .update-version {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .update-content {
+            padding: 35px 30px;
+        }
+
+        .update-intro {
+            font-size: 16px;
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .feature-content {
+            flex: 1;
+        }
+
+        .feature-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .feature-description {
+            font-size: 14px;
+            color: #718096;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .update-footer {
+            padding: 0 30px 35px;
+        }
+
+        .cta-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .cta-button:active {
+            transform: translateY(0);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="update-container">
+        <div class="update-header">
+            <div class="update-icon">🎉</div>
+            <h1 class="update-title">Nova Atualização!</h1>
+            <p class="update-version">Versão 3.3 • VEO3 Automator</p>
+        </div>
+
+        <div class="update-content">
+            <p class="update-intro">
+                Estamos constantemente trabalhando para melhorar sua experiência!
+                Confira as novidades desta atualização:
+            </p>
+
+            <ul class="features-list">
+                <li class="feature-item">
+                    <span class="feature-icon">📦</span>
+                    <div class="feature-content">
+                        <div class="feature-title">Botão Minimizar</div>
+                        <div class="feature-description">
+                            Agora você pode <span class="highlight">ocultar e mostrar a extensão</span>
+                            facilmente com o botão minimizar no topo da sidebar!
+                        </div>
+                    </div>
+                </li>
+
+                <li class="feature-item">
+                    <span class="feature-icon">✨</span>
+                    <div class="feature-content">
+                        <div class="feature-title">Caracteres Especiais Mantidos</div>
+                        <div class="feature-description">
+                            A extensão agora <span class="highlight">mantém todos os caracteres especiais</span>
+                            nos seus prompts, removendo apenas asteriscos (*).
+                        </div>
+                    </div>
+                </li>
+
+                <li class="feature-item">
+                    <span class="feature-icon">👤</span>
+                    <div class="feature-content">
+                        <div class="feature-title">Interface Aprimorada</div>
+                        <div class="feature-description">
+                            Novo menu de perfil no estilo VEO3! Veja seu plano, recursos disponíveis
+                            e faça logout com facilidade.
+                        </div>
+                    </div>
+                </li>
+
+                <li class="feature-item">
+                    <span class="feature-icon">🔐</span>
+                    <div class="feature-content">
+                        <div class="feature-title">Autenticação Melhorada</div>
+                        <div class="feature-description">
+                            Sistema de login mais estável e seguro com o Google.
+                            Melhor integração com Firebase.
+                        </div>
+                    </div>
+                </li>
+
+                <li class="feature-item">
+                    <span class="feature-icon">💎</span>
+                    <div class="feature-content">
+                        <div class="feature-title">Planos e Recursos</div>
+                        <div class="feature-description">
+                            Veja claramente qual plano você possui (FREE, BÁSICO ou VIP)
+                            e todos os recursos disponíveis para você.
+                        </div>
+                    </div>
+                </li>
+
+                <li class="feature-item">
+                    <span class="feature-icon">🚀</span>
+                    <div class="feature-content">
+                        <div class="feature-title">Interface Aprimorada</div>
+                        <div class="feature-description">
+                            Design renovado, mais moderno e intuitivo.
+                            Melhor experiência visual em todas as telas.
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="update-footer">
+            <button class="cta-button" id="closeButton">
+                Começar a Usar! 🎯
+            </button>
+            <p class="footer-note">
+                Dúvidas? Entre em contato pelo suporte
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('closeButton').addEventListener('click', () => {
+            // Salvar que o usuário já viu este popup
+            chrome.storage.local.set({
+                updatePopupShown_v3_2: true,
+                lastUpdateShown: Date.now()
+            }, () => {
+                window.close();
+            });
+        });
+
+        // Auto-fechar após 30 segundos se não interagir
+        setTimeout(() => {
+            chrome.storage.local.set({
+                updatePopupShown_v3_2: true,
+                lastUpdateShown: Date.now()
+            });
+        }, 30000);
+    </script>
+</body>
+</html>

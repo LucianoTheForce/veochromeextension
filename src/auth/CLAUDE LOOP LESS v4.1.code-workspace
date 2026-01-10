@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "../../../prompt-manager/CLAUDE LOOP LESS v4.1"
+		},
+		{
+			"path": "../../../prompt-manager/GEMINI LOOPLESS V2.5"
+		},
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../prompt-manager/GPT LOOPLESS V5"
+		}
+	],
+	"settings": {}
+}
