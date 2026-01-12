@@ -1,6 +1,22 @@
 ﻿// content.js - Versão Final com Modais de Doação e Instruções
 
-// Função para limpar formatação de texto - REMOVE APENAS ASTERISCOS (*)
+// Função auxiliar para obter o tempo de pausa entre lotes
+function getBatchPauseTime() {
+    const saved = localStorage.getItem('veo3_batch_delay_seconds');
+    return saved ? parseInt(saved, 10) : 60;
+}
+
+// Função para pular a espera entre lotes
+function skipBatchWait() {
+    if (batchPauseCountdownInterval) {
+        clearInterval(batchPauseCountdownInterval);
+        batchPauseCountdownInterval = null;
+
+        // Disparar evento para destravar o loop de espera na automação
+        document.dispatchEvent(new CustomEvent('veo3SkipBatchWait'));
+        console.log('⏭️ Espera entre lotes pulada pelo usuário');
+    }
+}
 function cleanTextFormatting(text) {
     if (!text) return '';
 
@@ -57,7 +73,7 @@ function setupTextareaCleaning() {
     if (!textarea) return;
 
     // Limpa formatação quando cola texto
-    textarea.addEventListener('paste', function(e) {
+    textarea.addEventListener('paste', function (e) {
         // Pequeno delay para garantir que o texto foi colado
         setTimeout(() => {
             const currentText = textarea.value;
@@ -80,7 +96,7 @@ function setupTextareaCleaning() {
 
     // Detectar vídeos automaticamente ao digitar (sem limpeza de formatação)
     // A limpeza automática em tempo real foi removida para permitir edição normal
-    textarea.addEventListener('input', function(e) {
+    textarea.addEventListener('input', function (e) {
         // Detectar vídeos automaticamente ao digitar (com debounce)
         clearTimeout(textarea.detectTimeout);
         textarea.detectTimeout = setTimeout(() => {
@@ -201,12 +217,12 @@ function setupUrlObserver() {
     const originalPushState = history.pushState;
     const originalReplaceState = history.replaceState;
 
-    history.pushState = function() {
+    history.pushState = function () {
         originalPushState.apply(this, arguments);
         checkAndInitialize();
     };
 
-    history.replaceState = function() {
+    history.replaceState = function () {
         originalReplaceState.apply(this, arguments);
         checkAndInitialize();
     };
@@ -227,6 +243,25 @@ let pausedElapsedTime = 0; // Tempo decorrido antes da pausa
 let generatedVideos = new Set(); // Índices dos vídeos já gerados
 let errorVideos = new Set(); // Índices dos vídeos com erro
 let autoSaveInterval = null; // Intervalo para auto-save
+let batchPauseCountdownInterval = null; // Intervalo para o countdown de pausa entre lotes
+
+// Função auxiliar para obter o tempo de pausa entre lotes
+function getBatchPauseTime() {
+    const saved = localStorage.getItem('veo3_batch_delay_seconds');
+    return saved ? parseInt(saved, 10) : 60;
+}
+
+// Função para pular a espera entre lotes
+function skipBatchWait() {
+    const miniSkipBtn = document.getElementById('miniSkipWaitBtn');
+    if (miniSkipBtn) {
+        miniSkipBtn.classList.add('hidden');
+    }
+
+    // Apenas define uma flag global que o loop de espera vai verificar
+    window.isBatchWaitSkipped = true;
+    console.log('⏭️ Espera entre lotes solicitada para pular...');
+}
 
 // --- PARTE 1: LÓGICA DA INTERFACE ---
 
@@ -589,7 +624,10 @@ function createMiniProgressPanel() {
                 <div class="mini-time-item">
                     <span class="mini-time-label">⏳ Tempo restante:</span>
                     <span class="mini-time-value" id="miniRemainingTime">-</span>
-                </div>
+                    <button class="mini-control-btn skip-btn hidden" id="miniSkipWaitBtn" title="Pular espera">
+                    <span class="btn-icon">⏭️</span>
+                </button>
+            </div>
             </div>
             <div class="mini-pause-countdown hidden" id="miniPauseCountdown">
                 <span class="pause-icon">⏳</span>
@@ -609,6 +647,9 @@ function createMiniProgressPanel() {
                 </button>
                 <button class="mini-control-btn stop-btn" id="miniStopBtn" title="Parar automação">
                     <span class="btn-icon">⏹</span>
+                </button>
+                <button class="mini-control-btn skip-btn hidden" id="miniSkipWaitBtn" title="Pular espera">
+                    <span class="btn-icon">⏭️</span>
                 </button>
             </div>
             <div class="mini-completion-msg hidden" id="miniCompletionMsg">
@@ -752,6 +793,12 @@ function createMiniProgressPanel() {
             header.style.background = 'rgba(255, 255, 255, 0.05) !important';
         }
     });
+
+    // Botão pular espera
+    const skipBtn = miniPanel.querySelector('#miniSkipWaitBtn');
+    if (skipBtn) {
+        skipBtn.addEventListener('click', skipBatchWait);
+    }
 
     // Botão expandir
     expandBtn.addEventListener('click', () => {
@@ -1374,14 +1421,14 @@ function checkIfAnyPromptsHaveImages() {
                 }
             }
         }
-        
+
         // Verificar também pelos elementos visuais na interface
         const imagePreviewsVisible = document.querySelectorAll('.image-preview[style*="display: block"], .image-preview-container[style*="display: block"]').length > 0;
         if (imagePreviewsVisible) {
             console.log("📸 Imagens detectadas visualmente na interface");
             return true;
         }
-        
+
         return false;
     } catch (error) {
         console.warn("⚠️ Erro ao verificar imagens:", error);
@@ -1425,7 +1472,7 @@ function isFrameToVideoModeActive() {
                 return true;
             }
         }
-        
+
         // Estratégia 3: Verificação por texto visível na página
         const pageText = document.body.textContent || document.body.innerText;
         const lowerPageText = pageText.toLowerCase();
@@ -1539,19 +1586,19 @@ async function startAutomation() {
     if (hasAnyImages) {
         // Aguardar um pouco para a interface carregar completamente
         await new Promise(resolve => setTimeout(resolve, 1000));
-        
+
         const isFrameMode = isFrameToVideoModeActive();
         console.log(`🔍 Verificação de modo: Imagens=${hasAnyImages}, FrameMode=${isFrameMode}`);
-        
+
         if (!isFrameMode) {
             const alertMessage = `🚨 ATENÇÃO / ATTENTION: Modo incorreto detectado / Wrong mode detected!\n\n` +
-                                `📸 Você tem prompts com imagens, mas o VEO3 está no modo "Texto para vídeo".\n` +
-                                `📸 You have prompts with images, but VEO3 is in "Text to Video" mode.\n\n` +
-                                `⚠️ NECESSÁRIO / REQUIRED: Mude para o modo "Frame para vídeo" / "Frames to Video" antes de continuar.\n\n` +
-                                `🔄 Procure pelo botão "Frames para vídeo" / "Frames to Video" e clique nele.\n` +
-                                `🔄 Look for the "Frames to Video" button and click it.\n\n` +
-                                `A automação será cancelada. Mude o modo e tente novamente.\n` +
-                                `Automation will be canceled. Change the mode and try again.`;
+                `📸 Você tem prompts com imagens, mas o VEO3 está no modo "Texto para vídeo".\n` +
+                `📸 You have prompts with images, but VEO3 is in "Text to Video" mode.\n\n` +
+                `⚠️ NECESSÁRIO / REQUIRED: Mude para o modo "Frame para vídeo" / "Frames to Video" antes de continuar.\n\n` +
+                `🔄 Procure pelo botão "Frames para vídeo" / "Frames to Video" e clique nele.\n` +
+                `🔄 Look for the "Frames to Video" button and click it.\n\n` +
+                `A automação será cancelada. Mude o modo e tente novamente.\n` +
+                `Automation will be canceled. Change the mode and try again.`;
 
             alert(alertMessage);
             return; // Cancela a automação
@@ -1559,7 +1606,7 @@ async function startAutomation() {
             console.log("✅ Modo correto detectado, prosseguindo com automação...");
         }
     }
-    
+
     isAutomating = true;
     currentAutoIndex = 0;
     const delaySeconds = parseInt(document.getElementById('delayInput').value) || 3;
@@ -1598,15 +1645,15 @@ async function startAutomation() {
     // NOVO: Processar em lotes de 5 vídeos
     const BATCH_SIZE = 4;  // Reduzido de 5 para 4 (limite do Google)
     const totalBatches = Math.ceil(totalVideos / BATCH_SIZE);
-    
+
     console.log(`🔄 Iniciando processamento em lotes: ${totalBatches} lotes de até ${BATCH_SIZE} vídeos cada`);
-    
+
     // Atualizar interface com informações dos lotes
     const currentBatchElement = document.getElementById('currentBatch');
     const totalBatchesElement = document.getElementById('totalBatches');
     if (currentBatchElement) currentBatchElement.textContent = '0';
     if (totalBatchesElement) totalBatchesElement.textContent = totalBatches.toString();
-    
+
     for (let batchIndex = 0; batchIndex < totalBatches; batchIndex++) {
         if (!isAutomating) break;
 
@@ -1634,10 +1681,10 @@ async function startAutomation() {
 
         console.log(`📦 Processando lote ${batchIndex + 1}/${totalBatches} (vídeos ${startIndex + 1}-${endIndex})`);
         updateStatus(`📦 Processando lote ${batchIndex + 1}/${totalBatches} (${batchVideos.length} vídeos)`, true);
-        
+
         // Atualizar interface com lote atual
         if (currentBatchElement) currentBatchElement.textContent = (batchIndex + 1).toString();
-        
+
         // Processar vídeos do lote atual
         for (let i = 0; i < batchVideos.length; i++) {
             if (!isAutomating) break;
@@ -1683,24 +1730,38 @@ async function startAutomation() {
             }
             if (card) card.classList.remove('processing');
         }
-        
-        // Aguardar 60 segundos entre lotes (exceto no último lote)
+
+        // Aguardar tempo configurável entre lotes (exceto no último lote)
         if (batchIndex < totalBatches - 1 && isAutomating) {
-            console.log(`⏰ Lote ${batchIndex + 1} concluído. Aguardando 60 segundos antes do próximo lote...`);
-            updateStatus(`⏰ Lote ${batchIndex + 1}/${totalBatches} concluído! Aguardando 60 segundos antes do próximo lote...`, true);
+            const PAUSE_DURATION = getBatchPauseTime();
+            console.log(`⏰ Lote ${batchIndex + 1} concluído. Aguardando ${PAUSE_DURATION} segundos antes do próximo lote...`);
+            updateStatus(`⏰ Lote ${batchIndex + 1}/${totalBatches} concluído! Aguardando ${PAUSE_DURATION} segundos antes do próximo lote...`, true);
 
             // Mostrar countdown visual
             const countdownElement = document.getElementById('batchPauseCountdown');
             const countdownTimerElement = document.getElementById('pauseCountdownTimer');
+            const miniSkipBtn = document.getElementById('miniSkipWaitBtn');
 
             if (countdownElement) {
                 countdownElement.classList.remove('hidden');
             }
+            if (miniSkipBtn) {
+                miniSkipBtn.classList.remove('hidden'); // Mostrar botão de pular no mini painel
+            }
 
-            // Countdown de 60 segundos
-            const PAUSE_DURATION = 60;
+            // Resetar flag de pulo
+            window.isBatchWaitSkipped = false;
+
+            // Countdown configurável
             const lastProcessedIndex = Math.min((batchIndex + 1) * BATCH_SIZE, totalVideos);
+
             for (let secondsLeft = PAUSE_DURATION; secondsLeft > 0 && isAutomating; secondsLeft--) {
+                // Verificar se usuário pulou a espera
+                if (window.isBatchWaitSkipped) {
+                    console.log('⏭️ Pulo detectado no loop de espera!');
+                    break;
+                }
+
                 if (countdownTimerElement) {
                     countdownTimerElement.textContent = `${secondsLeft}s`;
                 }
@@ -1721,13 +1782,16 @@ async function startAutomation() {
                 await new Promise(resolve => setTimeout(resolve, 1000));
             }
 
-            // Esconder countdown
+            // Esconder countdown e botão
             if (countdownElement) {
                 countdownElement.classList.add('hidden');
             }
+            if (miniSkipBtn) {
+                miniSkipBtn.classList.add('hidden');
+            }
         }
     }
-    
+
     stopAutomation();
     updateStatus(`🎉 Automação concluída! ${currentAutoIndex + 1} vídeos processados em ${totalBatches} lotes!`, true);
 
@@ -1968,7 +2032,7 @@ function clearAllUI() {
         if (currentSong) currentSong.textContent = '-';
         if (progressCount) progressCount.textContent = '0';
         if (totalCount) totalCount.textContent = '0';
-        
+
         // Limpar informações dos lotes
         const currentBatch = document.getElementById('currentBatch');
         const totalBatches = document.getElementById('totalBatches');
@@ -2017,10 +2081,10 @@ function clearAllUI() {
 
 function parseVideoText(rawText) {
     const videos = [];
-    
+
     // NOVO: Reconhece formato "Scene X — Título" com prompts VEO3
     const sceneBlocks = rawText.split(/(?=Scene \d+\s*—)/i).filter(block => block.trim() !== '');
-    
+
     if (sceneBlocks.length > 1) {
         for (const block of sceneBlocks) {
             const sceneMatch = block.match(/Scene\s+(\d+)\s*—\s*(.+?)(?:\s*\([^)]*\))?\s*\n([\s\S]*)/i);
@@ -2028,7 +2092,7 @@ function parseVideoText(rawText) {
                 const sceneNumber = sceneMatch[1];
                 const sceneTitle = sceneMatch[2].trim();
                 const content = sceneMatch[3];
-                
+
                 // Procura pelo prompt VEO3 no conteúdo e captura até o final do bloco
                 const veoPromptMatch = content.match(/Veo\s*3\s*Prompt[^:]*:\s*\n([\s\S]*?)(?=(?:\n\s*Scene \d+\s*—|\n\s*$|$))/i);
                 if (veoPromptMatch) {
@@ -2040,16 +2104,16 @@ function parseVideoText(rawText) {
                 }
             }
         }
-        
+
         // Se encontrou cenas, retorna
         if (videos.length > 0) {
             return videos;
         }
     }
-    
+
     // Tenta dividir por quebra de linha dupla (parágrafo + enter + novo parágrafo)
     const paragraphs = rawText.split(/\n\s*\n/).filter(block => block.trim() !== '');
-    
+
     // Se encontrou múltiplos parágrafos separados por quebra dupla
     if (paragraphs.length > 1) {
         for (const paragraph of paragraphs) {
@@ -2063,17 +2127,17 @@ function parseVideoText(rawText) {
                 });
             }
         }
-        
+
         // Se encontrou vídeos pelo método de quebra dupla, retorna
         if (videos.length > 0) {
             return videos;
         }
     }
-    
+
     // Fallback: mantém a lógica antiga para compatibilidade
     // Suporta tanto o formato antigo (LETRA) quanto novos formatos para vídeo
     const videoBlocks = rawText.split(/(?:LETRA \d+|VIDEO \d+|PROMPT \d+)\s*\n/i).filter(block => block.trim() !== '');
-    
+
     for (const block of videoBlocks) {
         // Formato original (músicas convertidas para vídeo)
         let match = block.match(/LYRICS:\s*\n(?<lyrics>[\s\S]*?)\s*STYLES:\s*(?<style>.*?)\s*Song Title:\s*(?<title>.*)/i);
@@ -2084,7 +2148,7 @@ function parseVideoText(rawText) {
             });
             continue;
         }
-        
+
         // Novo formato específico para vídeos
         match = block.match(/PROMPT:\s*\n(?<prompt>[\s\S]*?)\s*TITLE:\s*(?<title>.*)/i);
         if (match && match.groups) {
@@ -2094,7 +2158,7 @@ function parseVideoText(rawText) {
             });
             continue;
         }
-        
+
         // Formato simples: usar todo o bloco como prompt
         const content = block.trim();
         if (content) {
@@ -2146,11 +2210,11 @@ async function populateVEO3AndCreate(videoData) {
 
         console.log("=== 🤖 INICIANDO AUTOMAÇÃO VEO3 (modo texto) ===");
         const textArea = document.querySelector('#PINHOLE_TEXT_AREA_ELEMENT_ID');
-        
+
         if (!textArea) {
             throw new Error("Campo de texto do VEO3 não encontrado");
         }
-        
+
         // Enviar apenas o conteúdo bruto do prompt (sem duplicar título)
         const fullPrompt = videoData.prompt;
         console.log("📝 Preenchendo campo com:", fullPrompt);
@@ -2159,17 +2223,17 @@ async function populateVEO3AndCreate(videoData) {
         const originalValue = textArea.value;
 
         await fillField(textArea, fullPrompt);
-        
+
         await new Promise(resolve => setTimeout(resolve, 1000));
-        
+
         // Estratégia 1: Tentar encontrar e clicar no botão de envio
         let submitButton = findSubmitButton();
-        
+
         // Estratégia 2: Procurar por formulários
         const form = textArea.closest('form') || document.querySelector('form');
-        
+
         let submissionSuccess = false;
-        
+
         // Tentar enviar via botão
         if (submitButton) {
             console.log("🔘 Tentando enviar via botão:", submitButton);
@@ -2181,7 +2245,7 @@ async function populateVEO3AndCreate(videoData) {
                 console.warn("⚠️ Falha no clique do botão:", error);
             }
         }
-        
+
         // Se o botão falhou, tentar via formulário
         if (!submissionSuccess && form) {
             console.log("📋 Tentando enviar via formulário:", form);
@@ -2195,50 +2259,50 @@ async function populateVEO3AndCreate(videoData) {
                 console.warn("⚠️ Falha no submit do formulário:", error);
             }
         }
-        
+
         // Se ainda não funcionou, tentar simular Enter na textarea
         if (!submissionSuccess) {
             console.log("⌨️ Tentando enviar via tecla Enter");
             try {
                 // Simular pressionar Enter
-                const enterEvent = new KeyboardEvent('keydown', { 
-                    key: 'Enter', 
+                const enterEvent = new KeyboardEvent('keydown', {
+                    key: 'Enter',
                     code: 'Enter',
                     keyCode: 13,
                     which: 13,
-                    bubbles: true, 
-                    cancelable: true 
+                    bubbles: true,
+                    cancelable: true
                 });
                 textArea.dispatchEvent(enterEvent);
-                
+
                 // Também simular keypress e keyup
-                const keypressEvent = new KeyboardEvent('keypress', { 
-                    key: 'Enter', 
+                const keypressEvent = new KeyboardEvent('keypress', {
+                    key: 'Enter',
                     code: 'Enter',
                     keyCode: 13,
                     which: 13,
-                    bubbles: true, 
-                    cancelable: true 
+                    bubbles: true,
+                    cancelable: true
                 });
                 textArea.dispatchEvent(keypressEvent);
-                
-                const keyupEvent = new KeyboardEvent('keyup', { 
-                    key: 'Enter', 
+
+                const keyupEvent = new KeyboardEvent('keyup', {
+                    key: 'Enter',
                     code: 'Enter',
                     keyCode: 13,
                     which: 13,
-                    bubbles: true, 
-                    cancelable: true 
+                    bubbles: true,
+                    cancelable: true
                 });
                 textArea.dispatchEvent(keyupEvent);
-                
+
                 submissionSuccess = true;
                 console.log("✅ Envio via Enter bem-sucedido");
             } catch (error) {
                 console.warn("⚠️ Falha no envio via Enter:", error);
             }
         }
-        
+
         // Verificar se o envio foi realmente bem-sucedido
         if (submissionSuccess) {
             const isSuccess = await checkSubmissionSuccess(textArea, fullPrompt);
@@ -2249,16 +2313,16 @@ async function populateVEO3AndCreate(videoData) {
                 console.warn("⚠️ Envio não confirmado, tentando novamente...");
                 // Tentar novamente com Enter
                 await new Promise(resolve => setTimeout(resolve, 1000));
-                const enterEvent = new KeyboardEvent('keydown', { 
-                    key: 'Enter', 
+                const enterEvent = new KeyboardEvent('keydown', {
+                    key: 'Enter',
                     code: 'Enter',
                     keyCode: 13,
                     which: 13,
-                    bubbles: true, 
-                    cancelable: true 
+                    bubbles: true,
+                    cancelable: true
                 });
                 textArea.dispatchEvent(enterEvent);
-                
+
                 // Verificar novamente
                 await new Promise(resolve => setTimeout(resolve, 2000));
                 const finalCheck = await checkSubmissionSuccess(textArea, fullPrompt);
@@ -2268,7 +2332,7 @@ async function populateVEO3AndCreate(videoData) {
                 }
             }
         }
-        
+
         // Última tentativa: envio direto via Enter
         console.log("🔄 Tentando envio direto como última opção...");
         const directSuccess = await tryDirectSubmission(textArea);
@@ -2280,9 +2344,9 @@ async function populateVEO3AndCreate(videoData) {
                 return;
             }
         }
-        
+
         throw new Error("Todas as estratégias de envio falharam");
-        
+
     } catch (error) {
         console.error("❌ Erro na automação VEO3:", error);
         handleAutomationResponse({ success: false, error: error.message, title: videoData.title });
@@ -2291,22 +2355,22 @@ async function populateVEO3AndCreate(videoData) {
 
 async function fillField(element, value) {
     if (!element) throw new Error("Elemento não fornecido");
-    
+
     console.log("🔧 Preenchendo campo:", element);
-    
+
     // Focar no elemento
     element.focus();
     element.click();
-    
+
     // Limpar o campo
     element.value = '';
-    
+
     // Aguardar um pouco
     await new Promise(r => setTimeout(r, 100));
-    
+
     // Definir o valor
     element.value = value;
-    
+
     // Disparar todos os eventos necessários para simular digitação real
     const events = [
         new Event('input', { bubbles: true, cancelable: true }),
@@ -2317,19 +2381,19 @@ async function fillField(element, value) {
         new Event('compositionstart', { bubbles: true, cancelable: true }),
         new Event('compositionend', { bubbles: true, cancelable: true })
     ];
-    
+
     // Disparar eventos sequencialmente
     for (const event of events) {
         element.dispatchEvent(event);
         await new Promise(r => setTimeout(r, 10)); // Pequena pausa entre eventos
     }
-    
+
     // Aguardar um pouco mais
     await new Promise(r => setTimeout(r, 200));
-    
+
     // Remover foco
     element.blur();
-    
+
     console.log("✅ Campo preenchido com sucesso");
 }
 
@@ -2378,21 +2442,21 @@ function findSubmitButton() {
             continue;
         }
     }
-    
+
     // Se não encontrar com seletores específicos, procurar por botões visíveis
     const allButtons = document.querySelectorAll('button');
     for (const button of allButtons) {
-        if (button.offsetParent !== null && 
+        if (button.offsetParent !== null &&
             (button.textContent.toLowerCase().includes('enviar') ||
-             button.textContent.toLowerCase().includes('submit') ||
-             button.textContent.toLowerCase().includes('create') ||
-             button.textContent.toLowerCase().includes('send') ||
-             button.textContent.toLowerCase().includes('gerar'))) {
+                button.textContent.toLowerCase().includes('submit') ||
+                button.textContent.toLowerCase().includes('create') ||
+                button.textContent.toLowerCase().includes('send') ||
+                button.textContent.toLowerCase().includes('gerar'))) {
             console.log("🔍 Botão encontrado com texto:", button);
             return button;
         }
     }
-    
+
     console.warn("⚠️ Nenhum botão de envio encontrado");
     return null;
 }
@@ -2404,16 +2468,16 @@ async function checkSubmissionSuccess(textArea, originalValue) {
     console.log("🔍 Verificando se o envio foi bem-sucedido...");
     console.log("📝 Valor atual da textarea:", textArea.value);
     console.log("📝 Valor original:", originalValue);
-    
+
     // Aguardar um pouco para que a página possa processar
     await new Promise(resolve => setTimeout(resolve, 1000));
-    
+
     // Verificar se o campo foi limpo (indicando que foi enviado)
     if (textArea.value !== originalValue) {
         console.log("✅ Campo foi limpo - envio provavelmente bem-sucedido");
         return true;
     }
-    
+
     // Verificar se apareceu alguma mensagem de sucesso
     const successIndicators = [
         'success',
@@ -2425,7 +2489,7 @@ async function checkSubmissionSuccess(textArea, originalValue) {
         'processing',
         'processando'
     ];
-    
+
     for (const indicator of successIndicators) {
         const elements = document.querySelectorAll(`[class*="${indicator}"], [id*="${indicator}"], [data-testid*="${indicator}"]`);
         for (const element of elements) {
@@ -2435,14 +2499,14 @@ async function checkSubmissionSuccess(textArea, originalValue) {
             }
         }
     }
-    
+
     // Verificar se o botão mudou de estado
     const submitButton = findSubmitButton();
     if (submitButton && (submitButton.disabled || submitButton.textContent.toLowerCase().includes('processando') || submitButton.textContent.toLowerCase().includes('processing'))) {
         console.log("✅ Botão mudou de estado - envio em andamento");
         return true;
     }
-    
+
     console.log("⚠️ Não foi possível confirmar o sucesso do envio");
     return false;
 }
@@ -2450,44 +2514,44 @@ async function checkSubmissionSuccess(textArea, originalValue) {
 // Função para tentar envio direto via Enter na textarea
 async function tryDirectSubmission(textArea) {
     console.log("🎯 Tentando envio direto via Enter...");
-    
+
     try {
         // Focar na textarea
         textArea.focus();
-        
+
         // Simular pressionar Enter com todos os eventos necessários
         const events = [
-            new KeyboardEvent('keydown', { 
-                key: 'Enter', 
+            new KeyboardEvent('keydown', {
+                key: 'Enter',
                 code: 'Enter',
                 keyCode: 13,
                 which: 13,
-                bubbles: true, 
-                cancelable: true 
+                bubbles: true,
+                cancelable: true
             }),
-            new KeyboardEvent('keypress', { 
-                key: 'Enter', 
+            new KeyboardEvent('keypress', {
+                key: 'Enter',
                 code: 'Enter',
                 keyCode: 13,
                 which: 13,
-                bubbles: true, 
-                cancelable: true 
+                bubbles: true,
+                cancelable: true
             }),
-            new KeyboardEvent('keyup', { 
-                key: 'Enter', 
+            new KeyboardEvent('keyup', {
+                key: 'Enter',
                 code: 'Enter',
                 keyCode: 13,
                 which: 13,
-                bubbles: true, 
-                cancelable: true 
+                bubbles: true,
+                cancelable: true
             })
         ];
-        
+
         for (const event of events) {
             textArea.dispatchEvent(event);
             await new Promise(r => setTimeout(r, 50));
         }
-        
+
         console.log("✅ Eventos de Enter disparados com sucesso");
         return true;
     } catch (error) {
@@ -2543,18 +2607,18 @@ async function retryPrompt(promptIndex) {
         console.error('❌ Índice de prompt inválido para retry:', promptIndex);
         return;
     }
-    
+
     const song = songQueue[promptIndex];
     const card = document.getElementById(`song-card-${promptIndex}`);
     const button = card ? card.querySelector('.insert-btn') : null;
-    
+
     if (!song || !card || !button) {
         console.error('❌ Elementos não encontrados para retry do prompt:', promptIndex);
         return;
     }
-    
+
     console.log(`🔄 Tentando enviar novamente o prompt ${promptIndex}: "${song.title}"`);
-    
+
     // Atualizar interface para mostrar que está tentando novamente
     if (card) card.classList.add('processing');
     if (button) {
@@ -2562,22 +2626,22 @@ async function retryPrompt(promptIndex) {
         button.textContent = '🔄 Enviando...';
         button.style.background = '#2196F3';
     }
-    
+
     updateStatus(`🔄 Tentando enviar novamente: "${song.title}"`, true);
-    
+
     try {
         // Tentar enviar o prompt novamente
         await populateVEO3AndCreate(song);
-        
+
         // Se chegou até aqui sem erro, considerar sucesso
         handleAutomationResponse({ success: true, title: song.title });
-        
+
     } catch (error) {
         console.error(`❌ Erro no retry do prompt ${promptIndex}:`, error);
-        handleAutomationResponse({ 
-            success: false, 
-            error: error.message, 
-            title: song.title 
+        handleAutomationResponse({
+            success: false,
+            error: error.message,
+            title: song.title
         });
     } finally {
         // Remover classe de processamento
@@ -2622,7 +2686,7 @@ function loadSavedState() {
             return;
         }
 
-        chrome.storage.local.get(['veo3Automator_session'], function(result) {
+        chrome.storage.local.get(['veo3Automator_session'], function (result) {
             if (chrome.runtime.lastError) {
                 console.warn('VEO3 Automator: Erro ao carregar estado:', chrome.runtime.lastError.message);
                 return;
@@ -2727,7 +2791,7 @@ function loadSavedDelay() {
             console.warn('VEO3 Automator: Contexto da extensão invalidado, não é possível carregar delay.');
             return;
         }
-        chrome.storage.local.get(['veo3Automator_delay'], function(result) {
+        chrome.storage.local.get(['veo3Automator_delay'], function (result) {
             if (chrome.runtime.lastError) {
                 console.warn('VEO3 Automator: Erro ao carregar delay:', chrome.runtime.lastError.message);
                 return;
@@ -3046,6 +3110,22 @@ function setupSettingsPanel() {
             }
         });
     }
+
+    // Configuração de Pausa entre Lotes
+    const settingsBatchDelay = document.getElementById('settingsBatchDelay');
+    if (settingsBatchDelay && !settingsBatchDelay.hasListener) {
+        settingsBatchDelay.hasListener = true;
+
+        // Carregar valor salvo
+        const savedBatchDelay = localStorage.getItem('veo3_batch_delay_seconds') || '60';
+        settingsBatchDelay.value = savedBatchDelay;
+
+        settingsBatchDelay.addEventListener('change', (e) => {
+            const value = e.target.value;
+            localStorage.setItem('veo3_batch_delay_seconds', value);
+            console.log(`⏱️ Pausa entre lotes atualizada para ${value}s`);
+        });
+    }
 }
 
 // Atualizar indicador periodicamente
@@ -3269,6 +3349,12 @@ function initDownloadSection() {
     if (typeof window.initSceneExtender === 'function') {
         window.initSceneExtender();
         console.log('→ Módulo de extensão de cena inicializado');
+    }
+
+    // Inicializar módulo de Agente de Prompts (Variações)
+    if (typeof window.initPromptAgenter === 'function') {
+        window.initPromptAgenter();
+        console.log('🤖 Módulo de Agente Prompt inicializado');
     }
 
     console.log('✅ Seção de downloads inicializada com sucesso!');

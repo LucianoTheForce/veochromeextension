@@ -28,6 +28,7 @@
                 "src/auth/auth-manager.js",
                 "src/utils/find-replace-utils.js",
                 "src/automation/text-file-importer.js",
+                "src/automation/prompt-generator.js",
                 "src/download/video-downloader.js",
                 "src/download/image-downloader.js",
                 "src/automation/scene-extender.js",
